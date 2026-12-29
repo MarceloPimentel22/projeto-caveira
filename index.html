@@ -160,6 +160,10 @@
             <span class="text-tactical-border">|</span>
             <span class="text-tactical-bone"><span id="header-xp">0</span> XP</span>
           </div>
+          <button type="button" id="spotify-toggle-btn" onclick="toggleSpotifyBar()" title="Player do Spotify" aria-label="Alternar player do Spotify" aria-expanded="false"
+                  class="w-8 h-8 rounded-lg bg-tactical-card border border-tactical-border hover:border-emerald-500 text-sm text-emerald-400 flex items-center justify-center transition-colors">
+            ♫
+          </button>
           <button type="button" id="fullscreen-btn" onclick="toggleFullscreen()" title="Tela cheia"
                   class="w-8 h-8 rounded-lg bg-tactical-card border border-tactical-border hover:border-tactical-red text-sm text-tactical-bone flex items-center justify-center transition-colors">
             ⛶
@@ -178,6 +182,56 @@
       </nav>
     </div>
   </header>
+
+  <!-- Barra retrátil Spotify (fora do header fixo para não travar o scroll mobile) -->
+  <section id="spotify-bar" class="hidden max-w-5xl mx-auto px-3 sm:px-5 pt-3">
+    <div class="rounded-2xl bg-tactical-card border border-emerald-500/40 p-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-bold uppercase text-emerald-400">Spotify</span>
+          <span id="spotify-bar-status" class="text-[11px] font-mono text-tactical-muted truncate">Cole um link ou URI do Spotify</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="spotify-app-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="hidden px-2.5 py-1 rounded-lg bg-[#0b0b0f] border border-emerald-500/50 text-[10px] font-mono font-bold uppercase text-emerald-400 hover:bg-emerald-500 hover:text-[#09090b] transition-colors">
+            ↗ App
+          </a>
+          <button type="button" id="spotify-size-btn" onclick="toggleSpotifyHeight()"
+                  class="hidden px-2.5 py-1 rounded-lg bg-[#0b0b0f] border border-tactical-border text-[10px] font-mono font-bold uppercase text-tactical-bone hover:border-tactical-amber">
+            Expandir
+          </button>
+          <button type="button" id="spotify-remove-btn" onclick="removeSpotifyEmbed()"
+                  class="hidden px-2.5 py-1 rounded-lg bg-[#0b0b0f] border border-tactical-border text-[10px] font-mono font-bold uppercase text-tactical-muted hover:text-tactical-red">
+            Remover
+          </button>
+          <button type="button" onclick="toggleSpotifyBar()" title="Ocultar barra" aria-label="Ocultar barra do Spotify"
+                  class="w-7 h-7 rounded-lg bg-[#0b0b0f] border border-tactical-border text-xs text-tactical-muted hover:text-tactical-bone">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="saveSpotifyFromInput(event)" class="flex flex-col sm:flex-row gap-2">
+        <input id="spotify-url-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="https://open.spotify.com/playlist/... ou spotify:playlist:..."
+               class="flex-1 rounded-xl bg-[#0b0b0f] border border-tactical-border px-3 py-2 text-xs font-mono text-tactical-bone focus:outline-none focus:border-emerald-400" />
+        <button type="submit"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-mono font-bold uppercase text-[#09090b] transition-colors shrink-0">
+          Carregar
+        </button>
+      </form>
+
+      <div id="spotify-embed-wrap" class="hidden rounded-xl overflow-hidden border border-tactical-border bg-[#0b0b0f]">
+        <iframe id="spotify-iframe" title="Player do Spotify" width="100%" height="152"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy" class="block w-full border-0"></iframe>
+      </div>
+
+      <p class="text-[10px] text-tactical-muted leading-relaxed">
+        Suporta playlist, álbum, faixa, episódio e show (links ou URIs). Sem reprodução automática com som ao abrir por política do navegador — clique em play no player ou use <strong>↗ App</strong>.
+      </p>
+    </div>
+  </section>
 
   <!-- Conteúdo principal -->
   <main class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-24 sm:pb-10 space-y-4">
@@ -219,7 +273,7 @@
           </button>
           <button type="button" onclick="openArsenalModal()"
                   class="px-3 py-1.5 rounded-lg bg-tactical-surface border border-tactical-border hover:border-tactical-olive text-[11px] font-mono font-bold uppercase text-tactical-olive transition-colors">
-            <span id="qg-arsenal-btn-label">📚 Arquivo (180)</span>
+            <span id="qg-arsenal-btn-label">📚 Arquivo (30)</span>
           </button>
           <button type="button" onclick="openBriefingModal()"
                   class="px-3 py-1.5 rounded-lg bg-tactical-red/15 border border-tactical-red/50 hover:bg-tactical-red hover:text-white text-[11px] font-mono font-bold uppercase text-tactical-red transition-colors">
@@ -258,8 +312,8 @@
             <p id="qg-water-summary" class="font-mono text-lg font-bold text-sky-400 mt-1">0,00 / 3,5 L</p>
           </div>
           <div class="rounded-2xl bg-tactical-card border border-tactical-border p-3.5">
-            <p class="text-[10px] font-mono uppercase text-tactical-muted">Ração do Dia</p>
-            <p id="qg-kcal-summary" class="font-mono text-lg font-bold text-tactical-olive mt-1">2070 kcal</p>
+            <p class="text-[10px] font-mono uppercase text-tactical-muted">Real / Meta (Dia)</p>
+            <p id="qg-kcal-summary" class="font-mono text-sm sm:text-base font-bold text-tactical-olive mt-1 leading-tight">0 / 2070 kcal</p>
           </div>
         </div>
       </div>
@@ -357,9 +411,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-[10px] font-mono uppercase tracking-widest text-tactical-red">Ração de Combate • <span id="meals-shift-label">Turno 06:00</span></p>
-            <h2 class="font-stencil text-lg text-tactical-bone tracking-wide">Combustível Diário Brasileiro</h2>
+            <h2 class="font-stencil text-lg text-tactical-bone tracking-wide">Sugestão vs. Consumo Real</h2>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="cloneEmptyMealsToReal()"
+                    class="px-3 py-1.5 rounded-lg bg-tactical-olive/15 border border-tactical-olive/50 hover:bg-tactical-olive hover:text-[#09090b] text-[11px] font-mono font-bold uppercase text-tactical-olive transition-all">
+              + Clonar Vazios p/ Real
+            </button>
             <button type="button" onclick="shuffleAllMeals()"
                     class="px-3 py-1.5 rounded-lg bg-tactical-amber/15 border border-tactical-amber/50 hover:bg-tactical-amber hover:text-[#0a0a0c] text-[11px] font-mono font-bold uppercase text-tactical-amber transition-all">
               🎲 Sortear Ração do Dia
@@ -371,8 +429,8 @@
           </div>
         </div>
 
-        <div id="meals-totals-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <p class="text-[11px] text-tactical-muted">Estimativa geral sustentável para referência (~2.000–2.150 kcal/dia, déficit moderado). Para prescrição individualizada, consulte nutricionista ou médico.</p>
+        <div id="meals-totals-bar" class="space-y-2"></div>
+        <p class="text-[11px] text-tactical-muted">Estimativa geral sustentável (~2.000–2.150 kcal/dia). Se deixar <strong>kcal</strong> vazio e preencher P/C/G no consumo real, o cálculo é automático (P×4 + C×4 + G×9). Para prescrição individualizada, consulte nutricionista ou médico.</p>
       </div>
 
       <!-- Hidratação -->
@@ -397,6 +455,33 @@
 
       <!-- Cards das Refeições -->
       <div id="meal-cards" class="space-y-3"></div>
+
+      <!-- Refeição Extra / Fora do Plano -->
+      <div class="rounded-2xl bg-tactical-card border border-tactical-amber/40 p-4 space-y-3">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-tactical-amber">Controle Real do Dia</p>
+          <h3 class="text-sm font-bold text-tactical-bone uppercase tracking-wide">Refeição Extra / Fora do Plano</h3>
+        </div>
+        <form onsubmit="addExtraMeal(event)" class="space-y-2.5">
+          <input id="extra-meal-name" type="text" required maxlength="120" placeholder="Ex: 1 fatia de pizza, café com açúcar, doce..."
+                 class="w-full rounded-xl bg-[#0b0b0f] border border-tactical-border px-3 py-2 text-xs text-tactical-bone focus:outline-none focus:border-tactical-amber" />
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <input id="extra-meal-kcal" type="number" step="1" min="0" max="5000" placeholder="kcal (auto)"
+                   class="rounded-xl bg-[#0b0b0f] border border-tactical-border px-2.5 py-2 text-xs font-mono text-tactical-bone focus:outline-none focus:border-tactical-amber" />
+            <input id="extra-meal-p" type="number" step="0.1" min="0" max="500" placeholder="P (g)"
+                   class="rounded-xl bg-[#0b0b0f] border border-tactical-border px-2.5 py-2 text-xs font-mono text-tactical-bone focus:outline-none focus:border-tactical-olive" />
+            <input id="extra-meal-c" type="number" step="0.1" min="0" max="800" placeholder="C (g)"
+                   class="rounded-xl bg-[#0b0b0f] border border-tactical-border px-2.5 py-2 text-xs font-mono text-tactical-bone focus:outline-none focus:border-tactical-bone" />
+            <input id="extra-meal-g" type="number" step="0.1" min="0" max="400" placeholder="G (g)"
+                   class="rounded-xl bg-[#0b0b0f] border border-tactical-border px-2.5 py-2 text-xs font-mono text-tactical-bone focus:outline-none focus:border-sky-400" />
+            <button type="submit"
+                    class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-tactical-amber hover:bg-amber-400 text-xs font-mono font-bold uppercase text-[#0a0a0c] transition-colors">
+              + Adicionar
+            </button>
+          </div>
+        </form>
+        <div id="meal-extras-list" class="space-y-2"></div>
+      </div>
 
       <!-- Lista de Compras Consolidada -->
       <div class="rounded-2xl bg-tactical-card border border-tactical-border p-4 space-y-3">
@@ -821,7 +906,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <button type="button" id="briefing-arsenal-btn" onclick="closeBriefingModal(); openArsenalModal();"
                   class="sm:flex-1 py-3 rounded-xl bg-tactical-olive/15 border border-tactical-olive/50 hover:bg-tactical-olive hover:text-[#09090b] text-xs font-mono font-bold uppercase text-tactical-olive transition-all">
-            📚 Explorar Arquivo (180) →
+            📚 Explorar Arquivo (30) →
           </button>
           <button type="button" onclick="closeBriefingModal()"
                   class="sm:flex-1 py-3 rounded-xl bg-tactical-red hover:bg-tactical-redDark text-xs font-extrabold uppercase tracking-widest text-white transition-colors">
@@ -923,7 +1008,7 @@
 
   <script>
     // =========================================================================
-    // CONSTANTES, ARSENAL (180 REFERÊNCIAS EM 9 FRENTES) & ESTADO GLOBAL
+    // CONSTANTES, ARSENAL (30 REFERÊNCIAS EM 9 FRENTES) & ESTADO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'protocolo_caveira_state_v2';
     const LEGACY_STORAGE_KEY = 'protocolo_caveira_state_v1';
@@ -1190,6 +1275,15 @@
       exerciseVariants: {},
       exerciseDeckSeen: {},
       mealVariants: [0, 0, 0, 0, 0],
+      dailyMealLogs: {},
+      spotify: {
+        embedUrl: '',
+        appUrl: '',
+        type: '',
+        id: '',
+        expanded: false,
+        barOpen: false
+      },
       waterMl: 0,
       waterDate: '',
       waterBonusDate: '',
@@ -1287,6 +1381,64 @@
       if (!merged.exerciseVariants || typeof merged.exerciseVariants !== 'object') merged.exerciseVariants = {};
       if (!merged.exerciseDeckSeen || typeof merged.exerciseDeckSeen !== 'object') merged.exerciseDeckSeen = {};
       if (!merged.gearDone || typeof merged.gearDone !== 'object') merged.gearDone = {};
+      // Sanitização do consumo real por data
+      const cleanLogs = {};
+      if (parsed.dailyMealLogs && typeof parsed.dailyMealLogs === 'object') {
+        Object.keys(parsed.dailyMealLogs).forEach((dateKey) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+          const dayObj = parsed.dailyMealLogs[dateKey];
+          if (!dayObj || typeof dayObj !== 'object') return;
+          const cleanSlots = {};
+          if (dayObj.slots && typeof dayObj.slots === 'object') {
+            for (let i = 0; i < MEAL_SLOTS.length; i++) {
+              const s = dayObj.slots[String(i)];
+              if (!s || typeof s !== 'object') continue;
+              cleanSlots[String(i)] = {
+                text: String(s.text || '').slice(0, 220),
+                kcal: s.kcal === '' || s.kcal == null ? '' : String(s.kcal).slice(0, 10),
+                p: s.p === '' || s.p == null ? '' : String(s.p).slice(0, 10),
+                c: s.c === '' || s.c == null ? '' : String(s.c).slice(0, 10),
+                g: s.g === '' || s.g == null ? '' : String(s.g).slice(0, 10)
+              };
+            }
+          }
+          const cleanExtras = Array.isArray(dayObj.extras)
+            ? dayObj.extras
+                .filter((x) => x && typeof x === 'object' && String(x.name || '').trim())
+                .map((x, idx) => {
+                  const rawId = String(x.id || '');
+                  const safeId = /^[A-Za-z0-9_-]{1,64}$/.test(rawId)
+                    ? rawId
+                    : `ext-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+                  return {
+                    id: safeId,
+                    name: String(x.name).trim().slice(0, 120),
+                    kcal: x.kcal === '' || x.kcal == null ? '' : String(x.kcal).slice(0, 10),
+                    p: x.p === '' || x.p == null ? '' : String(x.p).slice(0, 10),
+                    c: x.c === '' || x.c == null ? '' : String(x.c).slice(0, 10),
+                    g: x.g === '' || x.g == null ? '' : String(x.g).slice(0, 10)
+                  };
+                })
+            : [];
+          cleanLogs[dateKey] = { slots: cleanSlots, extras: cleanExtras };
+        });
+      }
+      merged.dailyMealLogs = cleanLogs;
+
+      // Sanitização do Spotify Embed (permite apenas open.spotify.com)
+      const spRaw = parsed.spotify && typeof parsed.spotify === 'object' ? parsed.spotify : {};
+      const validTypes = new Set(['playlist', 'album', 'track', 'episode', 'show']);
+      const spType = validTypes.has(String(spRaw.type || '').toLowerCase()) ? String(spRaw.type).toLowerCase() : '';
+      const spId = /^[A-Za-z0-9]{10,40}$/.test(String(spRaw.id || '')) ? String(spRaw.id) : '';
+      merged.spotify = {
+        type: spType && spId ? spType : '',
+        id: spType && spId ? spId : '',
+        embedUrl: spType && spId ? `https://open.spotify.com/embed/${spType}/${spId}?utm_source=generator&theme=0` : '',
+        appUrl: spType && spId ? `https://open.spotify.com/${spType}/${spId}` : '',
+        expanded: Boolean(spRaw.expanded),
+        barOpen: Boolean(spRaw.barOpen)
+      };
+
       if (merged.waterDate !== getTodayISO()) {
         merged.waterMl = 0;
         merged.waterDate = getTodayISO();
@@ -1393,7 +1545,7 @@
     }
 
     // =========================================================================
-    // ARSENAL, BRIEFING DIÁRIO & ARQUIVO (180 + CUSTOM)
+    // ARSENAL, BRIEFING DIÁRIO & ARQUIVO (30 + CUSTOM)
     // =========================================================================
     function getAllQuotes() {
       const customs = (state.customQuotes || []).map(c => Object.assign({}, c, { isCustom: true }));
@@ -2118,7 +2270,8 @@
       if (wEl) wEl.textContent = `${w.toFixed(1).replace('.', ',')} kg`;
       if (bmiEl) bmiEl.textContent = bmi.toFixed(1).replace('.', ',');
       if (waterEl) waterEl.textContent = `${((state.waterMl || 0) / 1000).toFixed(2).replace('.', ',')} / 3,5 L`;
-      if (kcalEl) kcalEl.textContent = `${totals.kcal} kcal`;
+      const realTotals = computeActualMealTotals();
+      if (kcalEl) kcalEl.textContent = `${realTotals.kcal} / ${totals.kcal} kcal`;
 
       if (todayEl) {
         const todayIdx = getTodayWeekdayIndex();
@@ -2645,6 +2798,176 @@
     // =========================================================================
     // ABA RAÇÃO DE COMBATE: REFEIÇÕES, SORTEIO, HIDRATAÇÃO & LISTA DE COMPRAS
     // =========================================================================
+    // =========================================================================
+    // SPOTIFY EMBED (VALIDAÇÃO + PERSISTÊNCIA + CONTROLE DE ALTURA)
+    // =========================================================================
+    function parseSpotifyReference(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return null;
+      const uriMatch = val.match(/^spotify:(playlist|album|track|episode|show):([A-Za-z0-9]{10,40})$/i);
+      if (uriMatch) {
+        const type = uriMatch[1].toLowerCase();
+        const id = uriMatch[2];
+        return {
+          type,
+          id,
+          embedUrl: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`,
+          appUrl: `https://open.spotify.com/${type}/${id}`
+        };
+      }
+      try {
+        const u = new URL(val);
+        if (!/^https?:$/i.test(u.protocol) || u.hostname !== 'open.spotify.com') return null;
+        const pathMatch = u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(playlist|album|track|episode|show)\/([A-Za-z0-9]{10,40})\/?$/i);
+        if (!pathMatch) return null;
+        const type = pathMatch[1].toLowerCase();
+        const id = pathMatch[2];
+        return {
+          type,
+          id,
+          embedUrl: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`,
+          appUrl: `https://open.spotify.com/${type}/${id}`
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderSpotifyBar() {
+      const bar = document.getElementById('spotify-bar');
+      const status = document.getElementById('spotify-bar-status');
+      const input = document.getElementById('spotify-url-input');
+      const wrap = document.getElementById('spotify-embed-wrap');
+      const iframe = document.getElementById('spotify-iframe');
+      const appLink = document.getElementById('spotify-app-link');
+      const sizeBtn = document.getElementById('spotify-size-btn');
+      const remBtn = document.getElementById('spotify-remove-btn');
+      const toggleBtn = document.getElementById('spotify-toggle-btn');
+
+      const sp = state.spotify || {};
+      const hasEmbed = Boolean(sp.embedUrl && /^https:\/\/open\.spotify\.com\/embed\//i.test(sp.embedUrl));
+
+      if (bar) bar.classList.toggle('hidden', !sp.barOpen);
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', sp.barOpen ? 'true' : 'false');
+        toggleBtn.className = sp.barOpen
+          ? 'w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500 text-sm text-emerald-400 flex items-center justify-center transition-colors'
+          : 'w-8 h-8 rounded-lg bg-tactical-card border border-tactical-border hover:border-emerald-500 text-sm text-emerald-400 flex items-center justify-center transition-colors';
+      }
+      if (status) {
+        status.textContent = hasEmbed
+          ? `${String(sp.type || '').toUpperCase()} carregado (${sp.expanded ? '352px' : '152px'})`
+          : 'Cole um link ou URI do Spotify';
+      }
+      if (input && hasEmbed && !input.value && document.activeElement !== input) {
+        input.value = sp.appUrl;
+      }
+
+      if (wrap && iframe) {
+        wrap.classList.toggle('hidden', !hasEmbed);
+        if (hasEmbed) {
+          if (iframe.getAttribute('src') !== sp.embedUrl) iframe.setAttribute('src', sp.embedUrl);
+          iframe.height = sp.expanded ? '352' : '152';
+        } else {
+          iframe.removeAttribute('src');
+        }
+      }
+      if (appLink) {
+        appLink.classList.toggle('hidden', !hasEmbed);
+        if (hasEmbed) appLink.href = sp.appUrl;
+      }
+      if (sizeBtn) {
+        sizeBtn.classList.toggle('hidden', !hasEmbed);
+        sizeBtn.textContent = sp.expanded ? 'Compactar' : 'Expandir';
+      }
+      if (remBtn) remBtn.classList.toggle('hidden', !hasEmbed);
+    }
+
+    function toggleSpotifyBar() {
+      if (!state.spotify) state.spotify = { embedUrl: '', appUrl: '', type: '', id: '', expanded: false, barOpen: false };
+      state.spotify.barOpen = !state.spotify.barOpen;
+      saveState();
+      renderSpotifyBar();
+    }
+
+    function saveSpotifyFromInput(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('spotify-url-input');
+      const parsed = parseSpotifyReference(input?.value || '');
+      if (!parsed) {
+        showToast('Use link open.spotify.com ou URI spotify:(playlist|album|track|episode|show):ID.');
+        return;
+      }
+      state.spotify = Object.assign({}, state.spotify, parsed, { barOpen: true });
+      if (input) input.value = parsed.appUrl;
+      saveState();
+      renderSpotifyBar();
+      showToast('Player do Spotify carregado!');
+    }
+
+    function toggleSpotifyHeight() {
+      if (!state.spotify || !state.spotify.embedUrl) return;
+      state.spotify.expanded = !state.spotify.expanded;
+      saveState();
+      renderSpotifyBar();
+    }
+
+    function removeSpotifyEmbed() {
+      state.spotify = {
+        embedUrl: '',
+        appUrl: '',
+        type: '',
+        id: '',
+        expanded: false,
+        barOpen: Boolean(state.spotify?.barOpen)
+      };
+      const input = document.getElementById('spotify-url-input');
+      if (input) input.value = '';
+      saveState();
+      renderSpotifyBar();
+      showToast('Player do Spotify removido.');
+    }
+
+    // =========================================================================
+    // CONSUMO REAL, CÁLCULO AUTOMÁTICO & EXTRAS
+    // =========================================================================
+    function parseMacroNum(raw, maxVal = 5000) {
+      const cleaned = String(raw == null ? '' : raw).trim().replace(',', '.');
+      if (cleaned === '') return null;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num < 0) return null;
+      return Math.min(maxVal, Math.round(num * 10) / 10);
+    }
+
+    function getEffectiveEntryNutrition(entry) {
+      const p = parseMacroNum(entry?.p, 500);
+      const c = parseMacroNum(entry?.c, 800);
+      const g = parseMacroNum(entry?.g, 400);
+      const kcalRaw = parseMacroNum(entry?.kcal, 5000);
+      const hasAnyMacro = p !== null || c !== null || g !== null;
+      const kcal = kcalRaw !== null
+        ? Math.round(kcalRaw)
+        : (hasAnyMacro ? Math.round((p || 0) * 4 + (c || 0) * 4 + (g || 0) * 9) : 0);
+      const isAuto = kcalRaw === null && hasAnyMacro;
+      const hasContent = Boolean(String(entry?.text || entry?.name || '').trim()) || kcalRaw !== null || hasAnyMacro;
+      return { kcal, p: p || 0, c: c || 0, g: g || 0, isAuto, hasContent };
+    }
+
+    function getTodayMealLog() {
+      const today = getTodayISO();
+      if (!state.dailyMealLogs || typeof state.dailyMealLogs !== 'object') state.dailyMealLogs = {};
+      if (!state.dailyMealLogs[today] || typeof state.dailyMealLogs[today] !== 'object') {
+        state.dailyMealLogs[today] = { slots: {}, extras: [] };
+      }
+      if (!state.dailyMealLogs[today].slots || typeof state.dailyMealLogs[today].slots !== 'object') {
+        state.dailyMealLogs[today].slots = {};
+      }
+      if (!Array.isArray(state.dailyMealLogs[today].extras)) {
+        state.dailyMealLogs[today].extras = [];
+      }
+      return state.dailyMealLogs[today];
+    }
+
     function computeCurrentMealTotals() {
       return MEAL_SLOTS.reduce((acc, slot, idx) => {
         const chosen = slot.options[(Number(state.mealVariants[idx]) || 0) % slot.options.length];
@@ -2656,6 +2979,197 @@
       }, { kcal: 0, p: 0, c: 0, g: 0 });
     }
 
+    function computeActualMealTotals() {
+      const dayLog = getTodayMealLog();
+      const acc = { kcal: 0, p: 0, c: 0, g: 0, loggedCount: 0, extrasCount: dayLog.extras.length };
+      MEAL_SLOTS.forEach((_, idx) => {
+        const entry = dayLog.slots[String(idx)];
+        if (!entry) return;
+        const n = getEffectiveEntryNutrition(entry);
+        if (n.hasContent) acc.loggedCount += 1;
+        acc.kcal += n.kcal;
+        acc.p += n.p;
+        acc.c += n.c;
+        acc.g += n.g;
+      });
+      dayLog.extras.forEach((ex) => {
+        const n = getEffectiveEntryNutrition(ex);
+        acc.kcal += n.kcal;
+        acc.p += n.p;
+        acc.c += n.c;
+        acc.g += n.g;
+      });
+      acc.p = Math.round(acc.p * 10) / 10;
+      acc.c = Math.round(acc.c * 10) / 10;
+      acc.g = Math.round(acc.g * 10) / 10;
+      return acc;
+    }
+
+    function updateMealsTotalsBar() {
+      const meta = computeCurrentMealTotals();
+      const real = computeActualMealTotals();
+      const saldoKcal = meta.kcal - real.kcal;
+      const bar = document.getElementById('meals-totals-bar');
+      if (!bar) return;
+
+      const saldoCls = saldoKcal >= 0 ? 'text-tactical-olive' : 'text-tactical-red';
+      const saldoLabel = saldoKcal >= 0 ? `Falta ${saldoKcal}` : `Acima +${Math.abs(saldoKcal)}`;
+      bar.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
+            <p class="text-[9px] font-mono uppercase text-tactical-muted">Meta (Sugestão)</p>
+            <p class="font-mono text-sm sm:text-base font-bold text-tactical-amber">${meta.kcal} kcal</p>
+            <p class="text-[10px] font-mono text-tactical-muted">P:${meta.p}g • C:${meta.c}g • G:${meta.g}g</p>
+          </div>
+          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-olive/40 p-2.5 text-center">
+            <p class="text-[9px] font-mono uppercase text-tactical-olive">Consumido Real (${real.loggedCount}/${MEAL_SLOTS.length}${real.extrasCount ? ` +${real.extrasCount}` : ''})</p>
+            <p class="font-mono text-sm sm:text-base font-bold text-tactical-bone">${real.kcal} kcal</p>
+            <p class="text-[10px] font-mono text-tactical-muted">P:${real.p}g • C:${real.c}g • G:${real.g}g</p>
+          </div>
+          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
+            <p class="text-[9px] font-mono uppercase text-tactical-muted">Saldo do Dia</p>
+            <p class="font-mono text-sm sm:text-base font-bold ${saldoCls}">${saldoLabel} kcal</p>
+            <p class="text-[10px] font-mono text-tactical-muted">Ref.: ${getTodayDateBR()}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMealSuggestionHTML(slotIdx) {
+      const slot = MEAL_SLOTS[slotIdx];
+      const chosenIdx = (Number(state.mealVariants[slotIdx]) || 0) % slot.options.length;
+      const m = slot.options[chosenIdx];
+      const label = state.shift === '17' ? slot.label17 : slot.label06;
+      return `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-mono font-bold uppercase text-tactical-red">${escapeHtml(label)}</span>
+              <span class="text-[10px] font-mono text-tactical-muted">Opç. ${chosenIdx + 1}/${slot.options.length}</span>
+            </div>
+            <h3 class="text-sm sm:text-[15px] font-bold text-tactical-bone mt-0.5">${escapeHtml(m.name)}</h3>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="cloneMealToReal(${slotIdx})"
+                    class="px-2.5 py-1.5 rounded-lg bg-tactical-olive/15 border border-tactical-olive/50 hover:bg-tactical-olive hover:text-[#09090b] text-[10px] font-mono font-bold uppercase text-tactical-olive transition-all">
+              + Clonar
+            </button>
+            <button type="button" onclick="shuffleMeal(${slotIdx})"
+                    class="px-2.5 py-1.5 rounded-lg bg-[#0b0b0f] border border-tactical-amber/50 hover:bg-tactical-amber hover:text-[#0a0a0c] text-[10px] font-mono font-bold uppercase text-tactical-amber transition-all">
+              🎲 Variar
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+          <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-amber">${m.kcal} kcal</span>
+          <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-olive">P: ${m.p}g</span>
+          <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-bone">C: ${m.c}g</span>
+          <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-sky-400">G: ${m.g}g</span>
+        </div>
+        <p class="text-xs text-tactical-bone/85 leading-relaxed">${escapeHtml(m.prep)}</p>
+        <div class="pt-0.5">
+          <button type="button" onclick="askAIAboutMeal(${slotIdx})" class="text-[11px] font-mono font-bold text-sky-400 hover:underline">
+            ⚡ Pedir troca na IA →
+          </button>
+        </div>
+      `;
+    }
+
+    function updateMealRealBadge(slotIdx) {
+      const entry = getTodayMealLog().slots[String(slotIdx)] || {};
+      const n = getEffectiveEntryNutrition(entry);
+      const badge = document.getElementById(`meal-real-badge-${slotIdx}`);
+      const autoEl = document.getElementById(`meal-real-auto-${slotIdx}`);
+      if (badge) {
+        badge.textContent = n.hasContent ? `✓ ${n.kcal} kcal${n.isAuto ? ' (auto)' : ''}` : 'Não registrado';
+        badge.className = n.hasContent
+          ? 'text-[10px] font-mono font-bold text-tactical-olive'
+          : 'text-[10px] font-mono text-tactical-muted';
+      }
+      if (autoEl) {
+        autoEl.textContent = n.isAuto ? `Auto pelos macros: ${n.kcal} kcal` : '';
+      }
+    }
+
+    function onMealRealInput(slotIdx, field, value) {
+      const dayLog = getTodayMealLog();
+      const key = String(slotIdx);
+      if (!dayLog.slots[key]) dayLog.slots[key] = { text: '', kcal: '', p: '', c: '', g: '' };
+      dayLog.slots[key][field] = field === 'text' ? String(value || '').slice(0, 220) : String(value || '').slice(0, 10);
+      saveState();
+      updateMealRealBadge(slotIdx);
+      updateMealsTotalsBar();
+      renderQGSummary();
+    }
+
+    function cloneMealToReal(slotIdx) {
+      const slot = MEAL_SLOTS[slotIdx];
+      if (!slot) return;
+      const m = slot.options[(Number(state.mealVariants[slotIdx]) || 0) % slot.options.length];
+      const dayLog = getTodayMealLog();
+      dayLog.slots[String(slotIdx)] = {
+        text: m.name,
+        kcal: String(m.kcal),
+        p: String(m.p),
+        c: String(m.c),
+        g: String(m.g)
+      };
+      saveState();
+      ['text', 'kcal', 'p', 'c', 'g'].forEach((f) => {
+        const el = document.getElementById(`meal-real-${f}-${slotIdx}`);
+        if (el) el.value = dayLog.slots[String(slotIdx)][f];
+      });
+      updateMealRealBadge(slotIdx);
+      updateMealsTotalsBar();
+      renderQGSummary();
+      showToast('Sugestão clonada para o consumo real!');
+    }
+
+    function cloneEmptyMealsToReal() {
+      const dayLog = getTodayMealLog();
+      let cloned = 0;
+      MEAL_SLOTS.forEach((slot, idx) => {
+        const cur = dayLog.slots[String(idx)];
+        if (cur && getEffectiveEntryNutrition(cur).hasContent) return;
+        const m = slot.options[(Number(state.mealVariants[idx]) || 0) % slot.options.length];
+        dayLog.slots[String(idx)] = {
+          text: m.name,
+          kcal: String(m.kcal),
+          p: String(m.p),
+          c: String(m.c),
+          g: String(m.g)
+        };
+        ['text', 'kcal', 'p', 'c', 'g'].forEach((f) => {
+          const el = document.getElementById(`meal-real-${f}-${idx}`);
+          if (el) el.value = dayLog.slots[String(idx)][f];
+        });
+        updateMealRealBadge(idx);
+        cloned += 1;
+      });
+      if (cloned > 0) {
+        saveState();
+        updateMealsTotalsBar();
+        renderQGSummary();
+        showToast(`${cloned} horário(s) vazio(s) clonado(s) sem sobrescrever os preenchidos.`);
+      } else {
+        showToast('Todos os horários já têm registro hoje.');
+      }
+    }
+
+    function clearMealReal(slotIdx) {
+      const dayLog = getTodayMealLog();
+      delete dayLog.slots[String(slotIdx)];
+      saveState();
+      ['text', 'kcal', 'p', 'c', 'g'].forEach((f) => {
+        const el = document.getElementById(`meal-real-${f}-${slotIdx}`);
+        if (el) el.value = '';
+      });
+      updateMealRealBadge(slotIdx);
+      updateMealsTotalsBar();
+      renderQGSummary();
+      showToast('Registro real deste horário limpo.');
+    }
+
     function shuffleMeal(slotIdx) {
       const slot = MEAL_SLOTS[slotIdx];
       if (!slot || slot.options.length <= 1) return;
@@ -2664,7 +3178,9 @@
       while (next === cur) next = Math.floor(Math.random() * slot.options.length);
       state.mealVariants[slotIdx] = next;
       saveState();
-      renderMealPlan();
+      const suggEl = document.getElementById(`meal-sugg-${slotIdx}`);
+      if (suggEl) suggEl.innerHTML = renderMealSuggestionHTML(slotIdx);
+      updateMealsTotalsBar();
       renderShoppingList();
       renderQGSummary();
       requestAnimationFrame(() => {
@@ -2675,7 +3191,7 @@
           card.classList.add('flash-card');
         }
       });
-      showToast('Refeição sorteada!');
+      showToast('Sugestão sorteada (consumo real preservado)!');
     }
 
     function shuffleAllMeals() {
@@ -2686,21 +3202,82 @@
           while (next === cur) next = Math.floor(Math.random() * slot.options.length);
           state.mealVariants[idx] = next;
         }
+        const suggEl = document.getElementById(`meal-sugg-${idx}`);
+        if (suggEl) suggEl.innerHTML = renderMealSuggestionHTML(idx);
       });
       saveState();
-      renderMealPlan();
+      updateMealsTotalsBar();
       renderShoppingList();
       renderQGSummary();
-      showToast('Ração inteira do dia sorteada!');
+      showToast('Sugestões sorteadas (consumo real preservado)!');
     }
 
     function resetMeals() {
       state.mealVariants = [0, 0, 0, 0, 0];
       saveState();
-      renderMealPlan();
+      MEAL_SLOTS.forEach((_, idx) => {
+        const suggEl = document.getElementById(`meal-sugg-${idx}`);
+        if (suggEl) suggEl.innerHTML = renderMealSuggestionHTML(idx);
+      });
+      updateMealsTotalsBar();
       renderShoppingList();
       renderQGSummary();
-      showToast('Ração padrão restaurada.');
+      showToast('Sugestões padrão restauradas (consumo real preservado).');
+    }
+
+    function addExtraMeal(ev) {
+      ev.preventDefault();
+      const name = (document.getElementById('extra-meal-name')?.value || '').trim();
+      if (!name) return;
+      const item = {
+        id: `ext-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name.slice(0, 120),
+        kcal: (document.getElementById('extra-meal-kcal')?.value || '').trim(),
+        p: (document.getElementById('extra-meal-p')?.value || '').trim(),
+        c: (document.getElementById('extra-meal-c')?.value || '').trim(),
+        g: (document.getElementById('extra-meal-g')?.value || '').trim()
+      };
+      getTodayMealLog().extras.push(item);
+      saveState();
+      ev.target.reset();
+      renderMealExtras();
+      updateMealsTotalsBar();
+      renderQGSummary();
+      showToast('Refeição extra adicionada!');
+    }
+
+    function deleteExtraMeal(id) {
+      const dayLog = getTodayMealLog();
+      dayLog.extras = dayLog.extras.filter((x) => x.id !== id);
+      saveState();
+      renderMealExtras();
+      updateMealsTotalsBar();
+      renderQGSummary();
+      showToast('Item extra removido.');
+    }
+
+    function renderMealExtras() {
+      const el = document.getElementById('meal-extras-list');
+      if (!el) return;
+      const extras = getTodayMealLog().extras;
+      if (!extras.length) {
+        el.innerHTML = `<p class="text-[11px] text-tactical-muted">Nenhum item extra lançado hoje.</p>`;
+        return;
+      }
+      el.innerHTML = extras.map((x) => {
+        const n = getEffectiveEntryNutrition(x);
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0b0b0f] border border-tactical-border">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-tactical-bone truncate">${escapeHtml(x.name)}</p>
+              <p class="text-[10px] font-mono text-tactical-muted">
+                <strong class="text-tactical-amber">${n.kcal} kcal${n.isAuto ? ' (auto)' : ''}</strong> • P:${n.p}g • C:${n.c}g • G:${n.g}g
+              </p>
+            </div>
+            <button type="button" onclick="deleteExtraMeal('${escapeHtml(x.id)}')" class="shrink-0 px-2 py-1 rounded text-xs text-tactical-muted hover:text-tactical-red" title="Remover">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function askAIAboutMeal(slotIdx) {
@@ -2718,69 +3295,51 @@
     }
 
     function renderMealPlan() {
-      const totals = computeCurrentMealTotals();
-      const bar = document.getElementById('meals-totals-bar');
-      if (bar) {
-        bar.innerHTML = `
-          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
-            <p class="text-[9px] font-mono uppercase text-tactical-muted">Total Energia</p>
-            <p class="font-mono text-sm sm:text-base font-bold text-tactical-amber">${totals.kcal} kcal</p>
-          </div>
-          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
-            <p class="text-[9px] font-mono uppercase text-tactical-muted">Proteína</p>
-            <p class="font-mono text-sm sm:text-base font-bold text-tactical-olive">${totals.p} g</p>
-          </div>
-          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
-            <p class="text-[9px] font-mono uppercase text-tactical-muted">Carboidratos</p>
-            <p class="font-mono text-sm sm:text-base font-bold text-tactical-bone">${totals.c} g</p>
-          </div>
-          <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border p-2.5 text-center">
-            <p class="text-[9px] font-mono uppercase text-tactical-muted">Gorduras</p>
-            <p class="font-mono text-sm sm:text-base font-bold text-sky-400">${totals.g} g</p>
-          </div>
-        `;
-      }
-
+      updateMealsTotalsBar();
       const container = document.getElementById('meal-cards');
       if (!container) return;
-      container.innerHTML = MEAL_SLOTS.map((slot, idx) => {
-        const chosenIdx = (Number(state.mealVariants[idx]) || 0) % slot.options.length;
-        const m = slot.options[chosenIdx];
-        const label = state.shift === '17' ? slot.label17 : slot.label06;
+      const daySlots = getTodayMealLog().slots;
+
+      container.innerHTML = MEAL_SLOTS.map((_, idx) => {
+        const entry = daySlots[String(idx)] || { text: '', kcal: '', p: '', c: '', g: '' };
         return `
-          <article id="meal-card-${idx}" class="rounded-2xl bg-tactical-card border border-tactical-border p-4 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[10px] font-mono font-bold uppercase text-tactical-red">${escapeHtml(label)}</span>
-                  <span class="text-[10px] font-mono text-tactical-muted">Opç. ${chosenIdx + 1}/${slot.options.length}</span>
+          <article id="meal-card-${idx}" class="rounded-2xl bg-tactical-card border border-tactical-border p-4 space-y-3">
+            <div id="meal-sugg-${idx}" class="space-y-2.5">${renderMealSuggestionHTML(idx)}</div>
+
+            <div class="rounded-xl bg-[#0b0b0f] border border-tactical-border/90 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-mono font-bold uppercase text-tactical-olive">Consumo Real (${getTodayDateBR()})</span>
+                <div class="flex items-center gap-2">
+                  <span id="meal-real-badge-${idx}" class="text-[10px] font-mono text-tactical-muted">Não registrado</span>
+                  <button type="button" onclick="clearMealReal(${idx})" class="text-[10px] font-mono text-tactical-muted hover:text-tactical-red">Limpar</button>
                 </div>
-                <h3 class="text-sm sm:text-[15px] font-bold text-tactical-bone mt-0.5">${escapeHtml(m.name)}</h3>
               </div>
-              <button type="button" onclick="shuffleMeal(${idx})"
-                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0b0b0f] border border-tactical-amber/50 hover:bg-tactical-amber hover:text-[#0a0a0c] text-[10px] font-mono font-bold uppercase text-tactical-amber transition-all">
-                🎲 Variar
-              </button>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
-              <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-amber">${m.kcal} kcal</span>
-              <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-olive">P: ${m.p}g</span>
-              <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-tactical-bone">C: ${m.c}g</span>
-              <span class="px-2 py-0.5 rounded bg-[#0b0b0f] border border-tactical-border text-sky-400">G: ${m.g}g</span>
-            </div>
-
-            <p class="text-xs text-tactical-bone/85 leading-relaxed">${escapeHtml(m.prep)}</p>
-
-            <div class="pt-1">
-              <button type="button" onclick="askAIAboutMeal(${idx})"
-                      class="text-[11px] font-mono font-bold text-sky-400 hover:underline">
-                ⚡ Pedir troca na IA →
-              </button>
+              <input id="meal-real-text-${idx}" type="text" maxlength="220" value="${escapeHtml(entry.text || '')}"
+                     oninput="onMealRealInput(${idx}, 'text', this.value)"
+                     placeholder="O que você comeu de fato neste horário..."
+                     class="w-full rounded-lg bg-tactical-card border border-tactical-border px-2.5 py-2 text-xs text-tactical-bone focus:outline-none focus:border-tactical-olive" />
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <input id="meal-real-kcal-${idx}" type="number" step="1" min="0" max="5000" value="${escapeHtml(entry.kcal || '')}"
+                       oninput="onMealRealInput(${idx}, 'kcal', this.value)" placeholder="kcal (auto)"
+                       class="rounded-lg bg-tactical-card border border-tactical-border px-2.5 py-1.5 text-xs font-mono text-tactical-amber focus:outline-none focus:border-tactical-amber" />
+                <input id="meal-real-p-${idx}" type="number" step="0.1" min="0" max="500" value="${escapeHtml(entry.p || '')}"
+                       oninput="onMealRealInput(${idx}, 'p', this.value)" placeholder="P (g)"
+                       class="rounded-lg bg-tactical-card border border-tactical-border px-2.5 py-1.5 text-xs font-mono text-tactical-olive focus:outline-none focus:border-tactical-olive" />
+                <input id="meal-real-c-${idx}" type="number" step="0.1" min="0" max="800" value="${escapeHtml(entry.c || '')}"
+                       oninput="onMealRealInput(${idx}, 'c', this.value)" placeholder="C (g)"
+                       class="rounded-lg bg-tactical-card border border-tactical-border px-2.5 py-1.5 text-xs font-mono text-tactical-bone focus:outline-none focus:border-tactical-bone" />
+                <input id="meal-real-g-${idx}" type="number" step="0.1" min="0" max="400" value="${escapeHtml(entry.g || '')}"
+                       oninput="onMealRealInput(${idx}, 'g', this.value)" placeholder="G (g)"
+                       class="rounded-lg bg-tactical-card border border-tactical-border px-2.5 py-1.5 text-xs font-mono text-sky-400 focus:outline-none focus:border-sky-400" />
+              </div>
+              <p id="meal-real-auto-${idx}" class="text-[10px] font-mono text-tactical-amber"></p>
             </div>
           </article>
         `;
       }).join('');
+
+      MEAL_SLOTS.forEach((_, idx) => updateMealRealBadge(idx));
+      renderMealExtras();
     }
 
     function renderShoppingList() {
@@ -3086,7 +3645,9 @@
         bytes = JSON.stringify(state).length;
       }
       const kb = (bytes / 1024).toFixed(1).replace('.', ',');
-      el.textContent = `XP: ${state.xp} • Logs: ${(state.logEntries || []).length} • ★: ${(state.favoriteQuotes || []).length} • Fontes próprias: ${(state.customQuotes || []).length} • Tamanho: ${kb} KB`;
+      const daysLogged = Object.keys(state.dailyMealLogs || {}).length;
+      const spStatus = state.spotify?.embedUrl ? 'ON' : 'OFF';
+      el.textContent = `XP: ${state.xp} • Logs: ${(state.logEntries || []).length} • Refeições: ${daysLogged}d • Spotify: ${spStatus} • ★: ${(state.favoriteQuotes || []).length} • Fontes: ${(state.customQuotes || []).length} • Tamanho: ${kb} KB`;
     }
 
     function buildBackupPayload() {
@@ -3141,6 +3702,8 @@
               <p>Registros de peso: <strong>${Array.isArray(incoming.logEntries) ? incoming.logEntries.length : 0}</strong></p>
               <p>Favoritas: <strong>${Array.isArray(incoming.favoriteQuotes) ? incoming.favoriteQuotes.length : 0}</strong></p>
               <p>Fontes pessoais: <strong>${Array.isArray(incoming.customQuotes) ? incoming.customQuotes.length : 0}</strong></p>
+              <p>Consumo real salvo: <strong>${incoming.dailyMealLogs && typeof incoming.dailyMealLogs === 'object' ? Object.keys(incoming.dailyMealLogs).length : 0} dia(s)</strong></p>
+              <p>Spotify salvo: <strong>${incoming.spotify && incoming.spotify.id ? 'Sim' : 'Não'}</strong></p>
             `;
           }
           document.getElementById('import-modal').classList.remove('hidden');
@@ -3164,6 +3727,8 @@
     function confirmImportBackup() {
       if (!pendingImportData) return;
       state = sanitizeState(pendingImportData);
+      const spIn = document.getElementById('spotify-url-input');
+      if (spIn) spIn.value = state.spotify?.appUrl || '';
       saveState();
       closeImportModal();
       init(false);
@@ -3188,6 +3753,8 @@
       safeStorageRemove(LEGACY_STORAGE_KEY);
       if (!keepKey) safeStorageRemove(API_KEY_STORAGE);
       state = loadState();
+      const spInReset = document.getElementById('spotify-url-input');
+      if (spInReset) spInReset.value = '';
       closeResetModal();
       init(false);
       showToast('Dados reiniciados.');
@@ -3474,11 +4041,14 @@
         const m = slot.options[(Number(state.mealVariants[i]) || 0) % slot.options.length];
         return `${m.name} (${m.kcal} kcal, P:${m.p}g)`;
       }).join('; ');
+      const real = computeActualMealTotals();
+      const extrasTxt = getTodayMealLog().extras.map((x) => `${x.name} (${getEffectiveEntryNutrition(x).kcal} kcal)`).join('; ');
       return [
         `Usuário: 1,82m, peso atual ${state.profile.currentWeight}kg, não gosta de academia, treina em casa + bicicleta, já praticou artes marciais e corrida de rua.`,
         `Turno ativo: ${state.shift}:00. Hidratação hoje: ${state.waterMl}ml / 3500ml.`,
         `Missão selecionada (${DAYS_FULL[dayIdx]} — ${mission.title}): ${exercises}.`,
-        `Ração do dia: ${meals}.`
+        `Ração sugerida: ${meals}.`,
+        `Consumo real hoje: ${real.kcal} kcal (P:${real.p}g, C:${real.c}g, G:${real.g}g). Extras: ${extrasTxt || 'nenhum'}.`
       ].join('\n');
     }
 
@@ -3658,6 +4228,7 @@
       renderWeeklyGrid();
       renderMissions();
       renderMealPlan();
+      renderSpotifyBar();
       renderShoppingList();
       renderWater();
       renderLog();

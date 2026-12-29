@@ -1,7 +1,7 @@
 {
   "name": "PROTOCOLO CAVEIRA — Máquina de Guerra",
   "short_name": "Caveira PWA",
-  "description": "Plano tático de treino em casa, calistenia, bike, ração, log de guerra e IA Tática.",
+  "description": "Plano tático de treino em casa, calistenia, bike, ração (sugestão vs. consumo real), Spotify embed, log de guerra e IA Tática.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -14,13 +14,19 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon.svg",
